@@ -213,6 +213,7 @@
   });
   document.addEventListener('click',function(e){
     var a=e.target.closest('a[href*="wa.me/"]');
+    if(a&&a.hasAttribute('data-direct')){ T('giftcard_click',{source:'page'}); return; }   /* gift card orders skip the booking quiz */
     if(a){ e.preventDefault(); open(a.classList.contains('wa-float')?'float':(a.closest('nav')?'nav':'page'),a); }
   });
 })();
