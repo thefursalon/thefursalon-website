@@ -13,7 +13,7 @@
    consent without ever asking for it.
    ------------------------------------------------------------------ */
 var TFS_GA4_ID   = 'G-LM56T7GDRL';   // property "The Fur Salon" (557378654), stream "Website"
-var TFS_PIXEL_ID = '';   // e.g. '1234567890'
+var TFS_PIXEL_ID = '2056873288344812';   // Meta pixel (dataset) for The Fur Salon. Loads only after marketing consent.
 var TFS_CLARITY_ID = 'yx1ztj42o0'; // Microsoft Clarity project ID, e.g. 'abcd1234ef'. Heatmaps and recordings.
 
 (function () {

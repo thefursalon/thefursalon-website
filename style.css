@@ -1498,3 +1498,17 @@ html .infobar.tk-hold .tk-track{animation-play-state:paused}
 
 /* faster taps (INP): a blurred backdrop over playing video is costly to paint on phones; use a solid tint */
 html #bk{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(28,31,20,.72)}
+
+/* Booking form: breed step (type first, or tap a chip) and phone safety */
+.bk-row{display:flex;gap:10px;align-items:flex-end}
+.bk-row .bk-in{flex:1;min-width:0}
+html .bk-row .bk-next.bk-arrow{flex:none;width:52px;height:48px;margin:0;padding:0;font-size:22px;line-height:48px}
+html .bk-sub.bk-or{margin:20px 0 10px}
+.bk-chips{display:flex;flex-wrap:wrap;gap:8px}
+.bk-chip{font-family:'Synonym',system-ui,sans-serif;font-size:15px;line-height:1;min-height:44px;padding:0 14px;border:1px solid #CFCBBD;background:#fff;color:var(--ink);border-radius:0;cursor:pointer}
+.bk-chip[aria-pressed="true"]{background:var(--olive);border-color:var(--olive);color:var(--cream)}
+@media(hover:hover){.bk-chip:hover{border-color:var(--olive)}}
+#bk button,#bk input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html .bk-card{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);display:flex;flex-direction:column}
+.bk-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+@media(max-width:480px){html .bk-card{max-height:calc(100vh - 8px);max-height:calc(100dvh - 8px)}}
