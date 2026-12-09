@@ -5,8 +5,8 @@
   var L=(document.documentElement.lang||'en').slice(0,2)==='nl'?'nl':'en';
   var C={en:{title:'Book an appointment',back:'Back',stepOf:function(a,b){return 'Step '+a+' of '+b},skip:'Skip and just message',q1:'How big is your dog?',q2:'What breed?',
         q3:'How do they feel about grooming?',q4:'And what’s their name?',
-        ph2:'Type the breed',other:'Another breed',
-        breeds:[['Doodle','Doodle'],['Cockapoo','Cockapoo'],['Poodle','Poodle'],['Shih Tzu','Shih Tzu'],['Maltese','Maltese'],['Pomeranian','Pomeranian'],['Mixed breed','mixed breed']],
+        ph2:'Type the breed',orTap:'Or tap one',
+        breeds:[['Doodle','Doodle'],['Cockapoo','Cockapoo'],['Maltipoo','Maltipoo'],['Poodle','Poodle'],['Shih Tzu','Shih Tzu'],['Maltese','Maltese'],['Bichon','Bichon Fris\u00e9'],['Pomeranian','Pomeranian'],['Yorkie','Yorkshire Terrier'],['Schnauzer','Schnauzer'],['Westie','West Highland Terrier'],['Cavalier','Cavalier King Charles'],['Golden Retriever','Golden Retriever'],['Bernese','Bernese Mountain Dog'],['Aussie','Australian Shepherd'],['Mixed breed','mixed breed']],
         ph4:'Their name',next:'Continue',go:'Send booking request',
         q5:function(n){return 'Would you like to treat '+(n||'your dog')+' to something extra?'},sub5:'Pick as many as you like. Anna will confirm the total.',none:'No thanks, nothing extra',
         addons:[['spa','Spa treatment','\u20ac30\u201340','the spa treatment',''],['anal','Anal glands','\u20ac5','anal gland emptying','Less scooting, less smell'],['teeth','Teeth cleaning','\u20ac10','a teeth clean','Fresher breath for the cuddles'],['deep','Deep teeth cleaning','\u20ac100','a deep teeth clean','For the brown build-up you can see'],['colour','Colouring','from \u20ac100','some colouring','Pet-safe and vegan']],
@@ -16,8 +16,8 @@
         moods:[['Totally relaxed','relaxed'],['A little nervous','nervous'],['It’s their first time','first']]},
    nl:{title:'Afspraak maken',back:'Terug',stepOf:function(a,b){return 'Stap '+a+' van '+b},skip:'Sla over en stuur gewoon een bericht',q1:'Hoe groot is je hond?',q2:'Welk ras?',
         q3:'Hoe vindt hij het om getrimd te worden?',q4:'En hoe heet hij?',
-        ph2:'Typ het ras',other:'Een ander ras',
-        breeds:[['Doodle','Doodle'],['Cockapoo','Cockapoo'],['Poedel','poedel'],['Shih Tzu','Shih Tzu'],['Maltezer','Maltezer'],['Pomeriaan','Pomeriaan'],['Kruising','kruising']],
+        ph2:'Typ het ras',orTap:'Of tik er een aan',
+        breeds:[['Doodle','Doodle'],['Cockapoo','Cockapoo'],['Maltipoo','Maltipoo'],['Poedel','poedel'],['Shih Tzu','Shih Tzu'],['Maltezer','Maltezer'],['Bichon','Bichon Fris\u00e9'],['Pomeriaan','Pomeriaan'],['Yorkie','Yorkshire Terri\u00ebr'],['Schnauzer','Schnauzer'],['Westie','West Highland White Terri\u00ebr'],['Cavalier','Cavalier King Charles'],['Golden Retriever','Golden Retriever'],['Berner Sennen','Berner Sennen'],['Aussie','Australian Shepherd'],['Kruising','kruising']],
         ph4:'Zijn of haar naam',next:'Verder',go:'Verstuur aanvraag',
         q5:function(n){return 'Wil je '+(n||'je hond')+' nog iets extra\u2019s geven?'},sub5:'Kies er zoveel als je wilt. Anna bevestigt het totaal.',none:'Nee dank je, niets extra',
         addons:[['spa','Spa-behandeling','\u20ac30\u201340','de spa-behandeling',''],['anal','Anaalklieren','\u20ac5','het legen van de anaalklieren','Minder schuiven, minder geur'],['teeth','Gebitsreiniging','\u20ac10','een gebitsreiniging','Frissere adem bij het knuffelen'],['deep','Diepe gebitsreiniging','\u20ac100','een diepe gebitsreiniging','Voor de bruine aanslag die je ziet'],['colour','Kleuren','vanaf \u20ac100','een kleurtje','Diervriendelijk en vegan']],
@@ -76,12 +76,13 @@
         return '<button class="bk-opt" data-k="service" data-v="'+v.replace(/"/g,'&quot;')+'" aria-pressed="'+on+'">'+o[0]+'</button>';}).join('')+'</div>';
     else if(s===0) body.innerHTML='<p class="bk-q">'+C.q1+'</p><div class="bk-grid">'+
       opts(C.sizes,'size')+'</div>';
-    /* Breed: tap the common ones (typing on a phone was where people dropped off), or type any other */
-    else if(s===1&&!S.breedOther) body.innerHTML='<p class="bk-q">'+C.q2+'</p><div class="bk-grid two">'+
-      opts(C.breeds,'breed')+'<button class="bk-opt" data-k="breedother" data-v="">'+C.other+'</button></div>';
+    /* Breed: type it first, or tap a common one. The field is not auto-focused here, so the phone
+       keyboard doesn't pop up and cover the buttons. Static layout: nothing moves while typing. */
     else if(s===1) body.innerHTML='<p class="bk-q">'+C.q2+'</p>'+
-      '<input class="bk-in" id="bkBreed" placeholder="'+C.ph2+'" autocomplete="off" value="'+esc(S.breed)+'">'+
-      '<button class="bk-next" data-k="breed">'+C.next+'</button>';
+      '<div class="bk-row"><input class="bk-in" id="bkBreed" data-nofocus enterkeyhint="next" autocapitalize="words" autocomplete="off" placeholder="'+C.ph2+'" value="'+esc(S.breedTyped?S.breed:'')+'">'+
+      '<button class="bk-next bk-arrow" data-k="breed" aria-label="'+C.next+'">&#8594;</button></div>'+
+      '<p class="bk-sub bk-or">'+C.orTap+'</p><div class="bk-chips">'+
+      C.breeds.map(function(o){return '<button class="bk-chip" data-v="'+o[1]+'" aria-pressed="'+(!S.breedTyped&&S.breed===o[1])+'">'+o[0]+'</button>';}).join('')+'</div>';
     else if(s===2) body.innerHTML='<p class="bk-q">'+C.q3+'</p><div class="bk-grid one">'+
       opts(C.moods,'mood')+'</div>';
     else if(s===3&&ADDONS.length) body.innerHTML='<p class="bk-q">'+C.q4+'</p>'+
@@ -93,7 +94,7 @@
     else body.innerHTML='<p class="bk-q">'+C.q4+'</p>'+
       '<input class="bk-in" id="bkName" placeholder="'+C.ph4+'" autocomplete="off">'+
       '<button class="bk-next bk-go" data-k="name"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true" style="vertical-align:-3px;margin-right:8px"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.7-1.3 1.3-1.9 1.4-.5.1-1.1.1-1.8-.1-.4-.1-.9-.3-1.6-.6-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.4.2.5.7 1.8.8 1.9.1.1.1.3 0 .4-.1.2-.1.3-.3.5l-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1.2-.2.7-.8.9-1.1.2-.3.4-.2.6-.1.3.1 1.7.8 2 .9.3.2.5.2.6.4 0 .1 0 .7-.3 1.3z"/></svg>'+C.go+'</button>';
-    var i=body.querySelector('.bk-in'); if(i) setTimeout(function(){i.focus()},60);
+    var i=body.querySelector('.bk-in:not([data-nofocus])'); if(i) setTimeout(function(){i.focus()},60);
   }
 
   var SIZE={en:{small:'small',medium:'medium',large:'large','extra large':'extra large'},
@@ -163,10 +164,10 @@
       var h1=card.offsetHeight;
       if(h1!==h0) card.animate([{height:h0+'px'},{height:h1+'px'}],{duration:260,easing:EASE});
       body.animate([{opacity:0,transform:'translateX('+(18*dir)+'px)'},{opacity:1,transform:'none'}],{duration:240,easing:EASE});
-      var f=body.querySelector('.bk-in'); if(f) f.focus({preventScroll:true});
+      var f=body.querySelector('.bk-in:not([data-nofocus])'); if(f) f.focus({preventScroll:true});
     };
   }
-  function open(src,el){ if(busy) return; step=0; S.addons=[]; S.name=''; S.size=''; S.breed=''; S.breedOther=false; S.mood=''; S.service=PAGE; S.advise=false; setup(); render(); wrap.classList.add('on'); wrap.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden';
+  function open(src,el){ if(busy) return; step=0; S.addons=[]; S.name=''; S.size=''; S.breed=''; S.breedTyped=false; S.mood=''; S.service=PAGE; S.advise=false; setup(); render(); wrap.classList.add('on'); wrap.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden';
     T('booking_start',{service:S.service||'general',source:src||'cta'});
     from=seen(el)?el:null;
     if(!anim) return;
@@ -202,14 +203,18 @@
     if(ad){ var k=ad.dataset.a, i=S.addons.indexOf(k); if(i>-1)S.addons.splice(i,1); else S.addons.push(k);
             ad.setAttribute('aria-pressed',String(i<0)); return; }
     if(e.target.closest('.bk-none')){ S.addons=[]; T('booking_step',{step:5,field:'addons',choice:'none'}); return go(msg()); }
+    var ch=e.target.closest('.bk-chip');
+    if(ch){ if(busy) return; S.breed=ch.dataset.v; S.breedTyped=false; T('booking_step',{step:step+1,field:'breed',choice:ch.dataset.v});
+            var fi=body.querySelector('.bk-in'); if(fi) fi.blur(); step++; return slide(1); }
     var o=e.target.closest('.bk-opt');
-    if(o&&o.dataset.k==='breedother'){ S.breedOther=true; S.breed=''; T('booking_step',{step:step+1,field:'breed',choice:'other'}); render(); return; }
     if(o){ if(o.dataset.k==='service'){ S.advise=o.dataset.v==='?'; S.service=S.advise?'':o.dataset.v; var keep=S.addons; setup(); S.addons=keep.filter(function(k){return ADDONS.some(function(a){return a[0]===k})}); }
            else S[o.dataset.k]=o.dataset.v;
            T('booking_step',{step:step+1,field:o.dataset.k,choice:o.dataset.v});
            step++; return step<STEPS?slide(1):go(msg()); }
     var n=e.target.closest('.bk-next');
-    if(n){ var f=body.querySelector('.bk-in'); if(f) S[n.dataset.k]=f.value;
+    if(n){ var f=body.querySelector('.bk-in');
+           if(n.dataset.k==='breed'&&f&&!f.value.trim()){ f.focus(); return; }   /* arrow with an empty field: just put the cursor there */
+           if(f) S[n.dataset.k]=f.value; if(n.dataset.k==='breed'){ S.breedTyped=true; f.blur(); }
            if(n.dataset.k==='addons') T('booking_step',{step:step+1,field:'addons',choice:S.addons.join(',')||'none'});
            else T('booking_step',{step:step+1,field:n.dataset.k,filled:(f&&f.value.trim())?'yes':'no'});
            step++; return step<STEPS?slide(1):go(msg()); }
