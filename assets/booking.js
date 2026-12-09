@@ -5,7 +5,9 @@
   var L=(document.documentElement.lang||'en').slice(0,2)==='nl'?'nl':'en';
   var C={en:{title:'Book an appointment',back:'Back',stepOf:function(a,b){return 'Step '+a+' of '+b},skip:'Skip and just message',q1:'How big is your dog?',q2:'What breed?',
         q3:'How do they feel about grooming?',q4:'And what’s their name?',
-        ph2:'Cockapoo, Shih Tzu, mix...',ph4:'Their name',next:'Continue',go:'Send booking request',
+        ph2:'Type the breed',other:'Another breed',
+        breeds:[['Doodle','Doodle'],['Cockapoo','Cockapoo'],['Poodle','Poodle'],['Shih Tzu','Shih Tzu'],['Maltese','Maltese'],['Pomeranian','Pomeranian'],['Mixed breed','mixed breed']],
+        ph4:'Their name',next:'Continue',go:'Send booking request',
         q5:function(n){return 'Would you like to treat '+(n||'your dog')+' to something extra?'},sub5:'Pick as many as you like. Anna will confirm the total.',none:'No thanks, nothing extra',
         addons:[['spa','Spa treatment','\u20ac30\u201340','the spa treatment',''],['anal','Anal glands','\u20ac5','anal gland emptying','Less scooting, less smell'],['teeth','Teeth cleaning','\u20ac10','a teeth clean','Fresher breath for the cuddles'],['deep','Deep teeth cleaning','\u20ac100','a deep teeth clean','For the brown build-up you can see'],['colour','Colouring','from \u20ac100','some colouring','Pet-safe and vegan']],
         also:' I\u2019d also like to add ',and:' and ',
@@ -14,7 +16,9 @@
         moods:[['Totally relaxed','relaxed'],['A little nervous','nervous'],['It’s their first time','first']]},
    nl:{title:'Afspraak maken',back:'Terug',stepOf:function(a,b){return 'Stap '+a+' van '+b},skip:'Sla over en stuur gewoon een bericht',q1:'Hoe groot is je hond?',q2:'Welk ras?',
         q3:'Hoe vindt hij het om getrimd te worden?',q4:'En hoe heet hij?',
-        ph2:'Cockapoo, Shih Tzu, kruising...',ph4:'Zijn of haar naam',next:'Verder',go:'Verstuur aanvraag',
+        ph2:'Typ het ras',other:'Een ander ras',
+        breeds:[['Doodle','Doodle'],['Cockapoo','Cockapoo'],['Poedel','poedel'],['Shih Tzu','Shih Tzu'],['Maltezer','Maltezer'],['Pomeriaan','Pomeriaan'],['Kruising','kruising']],
+        ph4:'Zijn of haar naam',next:'Verder',go:'Verstuur aanvraag',
         q5:function(n){return 'Wil je '+(n||'je hond')+' nog iets extra\u2019s geven?'},sub5:'Kies er zoveel als je wilt. Anna bevestigt het totaal.',none:'Nee dank je, niets extra',
         addons:[['spa','Spa-behandeling','\u20ac30\u201340','de spa-behandeling',''],['anal','Anaalklieren','\u20ac5','het legen van de anaalklieren','Minder schuiven, minder geur'],['teeth','Gebitsreiniging','\u20ac10','een gebitsreiniging','Frissere adem bij het knuffelen'],['deep','Diepe gebitsreiniging','\u20ac100','een diepe gebitsreiniging','Voor de bruine aanslag die je ziet'],['colour','Kleuren','vanaf \u20ac100','een kleurtje','Diervriendelijk en vegan']],
         also:' Ik wil er ook graag ',and:' en ',alsoEnd:' bij.',
@@ -72,6 +76,9 @@
         return '<button class="bk-opt" data-k="service" data-v="'+v.replace(/"/g,'&quot;')+'" aria-pressed="'+on+'">'+o[0]+'</button>';}).join('')+'</div>';
     else if(s===0) body.innerHTML='<p class="bk-q">'+C.q1+'</p><div class="bk-grid">'+
       opts(C.sizes,'size')+'</div>';
+    /* Breed: tap the common ones (typing on a phone was where people dropped off), or type any other */
+    else if(s===1&&!S.breedOther) body.innerHTML='<p class="bk-q">'+C.q2+'</p><div class="bk-grid two">'+
+      opts(C.breeds,'breed')+'<button class="bk-opt" data-k="breedother" data-v="">'+C.other+'</button></div>';
     else if(s===1) body.innerHTML='<p class="bk-q">'+C.q2+'</p>'+
       '<input class="bk-in" id="bkBreed" placeholder="'+C.ph2+'" autocomplete="off" value="'+esc(S.breed)+'">'+
       '<button class="bk-next" data-k="breed">'+C.next+'</button>';
@@ -159,7 +166,7 @@
       var f=body.querySelector('.bk-in'); if(f) f.focus({preventScroll:true});
     };
   }
-  function open(src,el){ if(busy) return; step=0; S.addons=[]; S.name=''; S.size=''; S.breed=''; S.mood=''; S.service=PAGE; S.advise=false; setup(); render(); wrap.classList.add('on'); wrap.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden';
+  function open(src,el){ if(busy) return; step=0; S.addons=[]; S.name=''; S.size=''; S.breed=''; S.breedOther=false; S.mood=''; S.service=PAGE; S.advise=false; setup(); render(); wrap.classList.add('on'); wrap.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden';
     T('booking_start',{service:S.service||'general',source:src||'cta'});
     from=seen(el)?el:null;
     if(!anim) return;
@@ -196,6 +203,7 @@
             ad.setAttribute('aria-pressed',String(i<0)); return; }
     if(e.target.closest('.bk-none')){ S.addons=[]; T('booking_step',{step:5,field:'addons',choice:'none'}); return go(msg()); }
     var o=e.target.closest('.bk-opt');
+    if(o&&o.dataset.k==='breedother'){ S.breedOther=true; S.breed=''; T('booking_step',{step:step+1,field:'breed',choice:'other'}); render(); return; }
     if(o){ if(o.dataset.k==='service'){ S.advise=o.dataset.v==='?'; S.service=S.advise?'':o.dataset.v; var keep=S.addons; setup(); S.addons=keep.filter(function(k){return ADDONS.some(function(a){return a[0]===k})}); }
            else S[o.dataset.k]=o.dataset.v;
            T('booking_step',{step:step+1,field:o.dataset.k,choice:o.dataset.v});

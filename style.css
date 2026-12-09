@@ -1077,6 +1077,7 @@ html .bk-x:hover{color:#fff}
 html .bk-q{font-size:26px;line-height:1.15;margin-bottom:18px}
 /* options as ruled rows with a square marker on the right */
 html .bk-grid,html .bk-grid.one{grid-template-columns:1fr;gap:0;border-top:1px solid var(--ink)}
+html .bk-grid.two{grid-template-columns:1fr 1fr;column-gap:18px}
 html .bk-opt{display:flex;justify-content:space-between;align-items:center;width:100%;padding:15px 4px;border:0;border-bottom:1px solid var(--line);
   background:none;font-size:17px;color:var(--ink);transition:background .2s}
 html .bk-opt::after{content:"";width:14px;height:14px;border:1.5px solid var(--ink2);flex:none;transition:background .15s,border-color .15s}
